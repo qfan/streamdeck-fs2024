@@ -1,0 +1,11 @@
+{
+  "id": "ca.qfan.msfs2024.canvas",
+  "items": [
+    {
+      "key": "canvas",
+      "type": "pixmap",
+      "rect": [0, 0, 200, 100],
+      "zOrder": 0
+    }
+  ]
+}

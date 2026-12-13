@@ -1,0 +1,31 @@
+{
+  "name": "streamdeck-fs2024",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MSFS 2024 SimConnect bridge plugin for Elgato Stream Deck+ and Stream Deck Mobile",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart ca.qfan.msfs2024\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "link": "streamdeck link ca.qfan.msfs2024.sdPlugin",
+    "pack": "streamdeck pack ca.qfan.msfs2024.sdPlugin"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.7",
+    "node-simconnect": "^4.2.1"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.6",
+    "@rollup/plugin-commonjs": "^29.1.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-typescript": "^12.3.1",
+    "@types/node": "^26.6.11",
+    "rollup": "^4.70.0",
+    "tslib": "^2.9.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

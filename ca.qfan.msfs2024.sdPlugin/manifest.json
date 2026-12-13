@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "MSFS 2024 Bridge",
+  "Version": "0.1.0.0",
+  "Author": "qfan",
+  "UUID": "ca.qfan.msfs2024",
+  "Category": "MSFS 2024 Bridge",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "CodePath": "bin/plugin.js",
+  "Description": "Connects Elgato Stream Deck+ and Stream Deck Mobile directly to Microsoft Flight Simulator 2024 via SimConnect.",
+  "Icon": "imgs/plugin/marketplace",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "Actions": [
+    {
+      "Name": "MSFS Theme (Day / Night)",
+      "UUID": "ca.qfan.msfs2024.theme",
+      "Icon": "imgs/actions/theme/icon",
+      "Tooltip": "Cycle global Day / Night cockpit theme across all MSFS 2024 buttons and instruments.",
+      "PropertyInspectorPath": "ui/touch-pi.html",
+      "Controllers": ["Keypad", "Encoder"],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Cycle Day / Night Theme",
+          "Push": "Cycle Day / Night Theme",
+          "Touch": "Cycle Day / Night Theme"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    }
+  ]
+}

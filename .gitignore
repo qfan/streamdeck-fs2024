@@ -1,0 +1,10 @@
+# Dependencies & build output
+node_modules/
+ca.qfan.msfs2024.sdPlugin/bin/
+ca.qfan.msfs2024.sdPlugin/logs/
+*.streamDeckPlugin
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
