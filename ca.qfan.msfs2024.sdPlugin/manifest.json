@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "MSFS 2024 Bridge",
-  "Version": "0.1.0.0",
+  "Version": "1.0.0.0",
   "Author": "qfan",
   "UUID": "ca.qfan.msfs2024",
   "Category": "MSFS 2024 Bridge",
@@ -25,12 +25,378 @@
   },
   "Actions": [
     {
+      "Name": "MSFS Button / Indicator",
+      "UUID": "ca.qfan.msfs2024.button",
+      "Icon": "imgs/actions/button/icon",
+      "Tooltip": "Send MSFS K-Events, InputEvents, or SimVars and display live cockpit status or telemetry.",
+      "PropertyInspectorPath": "ui/button-pi.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/button/key",
+          "TitleAlignment": "middle"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Dial / Encoder",
+      "UUID": "ca.qfan.msfs2024.dial",
+      "Icon": "imgs/actions/dial/icon",
+      "Tooltip": "Control MSFS rotary knobs via K-Events or InputEvents with live touch-strip feedback.",
+      "PropertyInspectorPath": "ui/dial-pi.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "TriggerDescription": {
+          "Rotate": "Adjust value",
+          "Push": "Secondary event",
+          "Touch": "Secondary event"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/dial/icon"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Airspeed",
+      "UUID": "ca.qfan.msfs2024.airspeed",
+      "Icon": "imgs/actions/airspeed/icon",
+      "Tooltip": "Display live Indicated / True / Ground Speed (KTS or KM/H) and Mach on any key or dial.",
+      "PropertyInspectorPath": "ui/airspeed-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Push": "Short: IAS / TAS / GS | Long: KTS / KM/H",
+          "Touch": "Short: IAS / TAS / GS | Long: KTS / KM/H"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Altitude",
+      "UUID": "ca.qfan.msfs2024.altitude",
+      "Icon": "imgs/actions/altitude/icon",
+      "Tooltip": "Display live Indicated Altitude and adjust Barometric Pressure via dial.",
+      "PropertyInspectorPath": "ui/altitude-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust Baro Pressure (push+turn for coarse 5x)",
+          "Push": "Short: AP Alt Hold / STD Baro | Long: FT / M",
+          "Touch": "Short: AP Alt Hold / STD Baro | Long: FT / M"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Heading",
+      "UUID": "ca.qfan.msfs2024.heading",
+      "Icon": "imgs/actions/heading/icon",
+      "Tooltip": "Display live Magnetic/True Heading, Heading Bug, and toggle AP Heading Hold.",
+      "PropertyInspectorPath": "ui/heading-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust Heading Bug (push+turn for 5x)",
+          "Push": "Short: AP HDG / Sync | Long: MAG / TRUE",
+          "Touch": "Short: AP HDG / Sync | Long: MAG / TRUE"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Attitude (ADI)",
+      "UUID": "ca.qfan.msfs2024.attitude",
+      "Icon": "imgs/actions/attitude/icon",
+      "Tooltip": "Live Attitude Indicator (horizon, bank, slip, Flight Director bars) with Stall/Overspeed warnings.",
+      "PropertyInspectorPath": "ui/attitude-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust Elevator Pitch Trim"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Autopilot",
+      "UUID": "ca.qfan.msfs2024.autopilot",
+      "Icon": "imgs/actions/autopilot/icon",
+      "Tooltip": "Autopilot MCP status (AP, FD, HDG, NAV, APR, ALT, VS, FLC) and target bug dial.",
+      "PropertyInspectorPath": "ui/autopilot-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust Selected ALT / VS / HDG / SPD",
+          "Push": "Short: Cycle Target | Long: Toggle AP Master",
+          "Touch": "Short: Cycle Target | Long: Toggle AP Master"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Airbus FCU",
+      "UUID": "ca.qfan.msfs2024.airbusfcu",
+      "Icon": "imgs/actions/airbusfcu/icon",
+      "Tooltip": "Airbus FCU SPD/HDG/ALT/VS knob with Push (Managed), Pull (Selected), and auto-compatible Airbus support.",
+      "PropertyInspectorPath": "ui/airbusfcu-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust FCU SPD / HDG / ALT / VS",
+          "Push": "Short: Push (Managed) | Long: Pull (Selected)",
+          "Touch": "Configurable (default: Do Nothing)"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Comms / Radio",
+      "UUID": "ca.qfan.msfs2024.comms",
+      "Icon": "imgs/actions/comms/icon",
+      "Tooltip": "COM1/COM2, NAV1/NAV2 active/standby frequency tuning & swap, plus Transponder squawk.",
+      "PropertyInspectorPath": "ui/comms-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Tune kHz/MHz or XPDR cursor digit",
+          "Push": "Configurable short / long press",
+          "Touch": "Configurable short / long tap"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS XPDR Ident",
+      "UUID": "ca.qfan.msfs2024.ident",
+      "Icon": "imgs/actions/ident/icon",
+      "Tooltip": "Trigger Transponder IDENT and display live squawk code and IDENT active status.",
+      "PropertyInspectorPath": "ui/touch-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Push": "Send XPDR IDENT",
+          "Touch": "Send XPDR IDENT"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS VOR / DME / ADF",
+      "UUID": "ca.qfan.msfs2024.vordme",
+      "Icon": "imgs/actions/vordme/icon",
+      "Tooltip": "Display VOR/DME (NAV1/NAV2) or ADF bearing, ident, frequency, DME NM, radial, and OBS/Card.",
+      "PropertyInspectorPath": "ui/vordme-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust NAV OBS / ADF Card",
+          "Push": "Short: NAV1 / NAV2 / ADF | Long: OBS / Speed",
+          "Touch": "Short: NAV1 / NAV2 / ADF | Long: OBS / Speed"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Engine",
+      "UUID": "ca.qfan.msfs2024.engine",
+      "Icon": "imgs/actions/engine/icon",
+      "Tooltip": "Live Engine N1 / Torque / RPM bars automatically adapted to Jet, Turboprop, or Piston aircraft.",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json"
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Fuel",
+      "UUID": "ca.qfan.msfs2024.fuel",
+      "Icon": "imgs/actions/fuel/icon",
+      "Tooltip": "Display Total Fuel (LBS, KG, or GAL), Fuel Flow / Endurance, and Low Fuel alert.",
+      "PropertyInspectorPath": "ui/fuel-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Push": "Short: FF / Endurance | Long: LBS / KG / GAL",
+          "Touch": "Short: FF / Endurance | Long: LBS / KG / GAL"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Landing Config",
+      "UUID": "ca.qfan.msfs2024.config",
+      "Icon": "imgs/actions/config/icon",
+      "Tooltip": "Display 3-gear status, Flaps %, Spoilers %, and Parking Brake (Short: Gear, Long: Park Brake).",
+      "PropertyInspectorPath": "ui/touch-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Push": "Short: Gear | Long: Parking Brake",
+          "Touch": "Short: Gear | Long: Parking Brake"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Exterior Lights",
+      "UUID": "ca.qfan.msfs2024.extlights",
+      "Icon": "imgs/actions/extlights/icon",
+      "Tooltip": "Nav, Beacon, Strobe, Taxi, and Landing light status & control.",
+      "PropertyInspectorPath": "ui/touch-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Step Light Toggles (push+turn: Taxi)",
+          "Push": "Short: Landing | Long: Strobe",
+          "Touch": "Short: Landing | Long: Strobe"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
+      "Name": "MSFS Cockpit Lights",
+      "UUID": "ca.qfan.msfs2024.lights",
+      "Icon": "imgs/actions/lights/icon",
+      "Tooltip": "Toggle Panel, Glareshield, Pedestal, and Cabin lights across civilian aircraft.",
+      "PropertyInspectorPath": "ui/lights-pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Cycle Light Bus",
+          "Push": "Short: Toggle Bus | Long: Cycle Bus",
+          "Touch": "Short: Toggle Bus | Long: Cycle Bus"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/button/key"
+        }
+      ]
+    },
+    {
       "Name": "MSFS Theme (Day / Night)",
       "UUID": "ca.qfan.msfs2024.theme",
       "Icon": "imgs/actions/theme/icon",
       "Tooltip": "Cycle global Day / Night cockpit theme across all MSFS 2024 buttons and instruments.",
       "PropertyInspectorPath": "ui/touch-pi.html",
-      "Controllers": ["Keypad", "Encoder"],
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
       "Encoder": {
         "layout": "layouts/canvas.json",
         "TriggerDescription": {

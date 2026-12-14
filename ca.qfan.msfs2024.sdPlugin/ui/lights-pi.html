@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Cockpit Lights</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="section-title">Cockpit Lights Bus</div>
+
+  <div class="row">
+    <label for="busIndex">Initial Bus</label>
+    <div class="field">
+      <select id="busIndex">
+        <option value="0">Panel Lights</option>
+        <option value="1">Glareshield Lights</option>
+        <option value="2">Pedestal Lights</option>
+        <option value="3">Cabin Lights</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="disableTouchTap">Touch Tap</label>
+    <div class="field" style="align-items: center;">
+      <input id="disableTouchTap" type="checkbox" checked />
+      <label for="disableTouchTap" style="flex: none; text-align: left; cursor: pointer;">Disable touch strip tap</label>
+    </div>
+  </div>
+  <div class="hint">Short press: toggle selected light bus. Long press or rotate dial: cycle buses.</div>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const busIndex = document.getElementById("busIndex");
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        busIndex.value = String(s.busIndex ?? 0);
+      },
+      onStateChange() {},
+    });
+
+    busIndex.addEventListener("change", () =>
+      MsfsPi.saveSettings({ busIndex: Number(busIndex.value) || 0 })
+    );
+  </script>
+</body>
+</html>

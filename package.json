@@ -1,6 +1,6 @@
 {
   "name": "streamdeck-fs2024",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "MSFS 2024 SimConnect bridge plugin for Elgato Stream Deck+ and Stream Deck Mobile",
   "license": "MIT",

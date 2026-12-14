@@ -116,3 +116,40 @@ button:hover {
 .hidden {
   display: none !important;
 }
+
+.callout {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  background: #253041;
+  border: 1px solid #3b4f6b;
+  border-radius: 4px;
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.fix-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -2px 0 8px 98px;
+  padding: 5px 8px;
+  background: #3d2e17;
+  border: 1px solid #926620;
+  border-radius: 4px;
+  color: #fde68a;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.fix-banner button {
+  background: #ca8a04;
+  border-color: #eab308;
+  color: #111827;
+  font-weight: 700;
+}
+
+.fix-banner button:hover {
+  background: #eab308;
+}

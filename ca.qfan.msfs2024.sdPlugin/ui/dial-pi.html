@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Dial / Encoder</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="callout">
+    <strong>Quick Start:</strong> Pick a <strong>Preset</strong> below to auto-fill rotation &amp; readout. For dedicated gauges (<em>Airbus FCU, Autopilot, Heading, Altitude, Comms, VOR / DME</em>), drag those actions from the sidebar.
+  </div>
+
+  <div class="section-title">Rotary Presets</div>
+
+  <div class="row">
+    <label for="presetId">Preset</label>
+    <div class="field">
+      <select id="presetId"><option value="">-- Custom / Select Preset --</option></select>
+    </div>
+  </div>
+  <div id="presetDesc" class="hint"></div>
+
+  <div class="section-title">Dial Rotation</div>
+
+  <div class="row">
+    <label for="rotateType">Type</label>
+    <div class="field">
+      <select id="rotateType">
+        <option value="k_event">K-Events (Inc / Dec)</option>
+        <option value="input_event">B-Event (MSFS 2024 InputEvent)</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="kEventRows">
+    <div class="row">
+      <label for="incEvent">Inc Event</label>
+      <div class="field">
+        <input id="incEvent" type="text" placeholder="e.g. HEADING_BUG_INC" />
+      </div>
+    </div>
+    <div class="row">
+      <label for="decEvent">Dec Event</label>
+      <div class="field">
+        <input id="decEvent" type="text" placeholder="e.g. HEADING_BUG_DEC" />
+      </div>
+    </div>
+  </div>
+
+  <div id="inputEventRows" class="hidden">
+    <div class="row">
+      <label for="inputEventName">B-Event</label>
+      <div class="field">
+        <input id="inputEventName" type="text" placeholder="InputEvent name" />
+      </div>
+    </div>
+    <div class="row">
+      <label for="inputEventStep">Step</label>
+      <div class="field">
+        <input id="inputEventStep" type="number" value="1" />
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="pressEvent">Press Event</label>
+    <div class="field">
+      <input id="pressEvent" type="text" placeholder="Optional K-Event on dial push" />
+    </div>
+  </div>
+
+  <div class="section-title">Touch Strip Feedback</div>
+
+  <div class="row">
+    <label for="touchLayout">Layout</label>
+    <div class="field">
+      <select id="touchLayout">
+        <option value="$B1">$B1 — Value + Progress Bar</option>
+        <option value="$A1">$A1 — Text / Numeric Readout</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="feedbackVarName">SimVar</label>
+    <div class="field">
+      <input id="feedbackVarName" type="text" list="simvarSuggestions" placeholder="e.g. AUTOPILOT HEADING LOCK DIR" />
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="feedbackVarType">Value Format</label>
+    <div class="field">
+      <select id="feedbackVarType">
+        <option value="float64">Decimal Number (float64)</option>
+        <option value="int32">Whole Number / Mode (int32)</option>
+        <option value="bool">On / Off Switch (bool)</option>
+        <option value="string64">Text (string64)</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="unitRow" class="row">
+    <label for="feedbackVarUnit">MSFS Unit</label>
+    <div class="field">
+      <input id="feedbackVarUnit" type="text" list="msfsUnits" placeholder="Degrees / Feet / MHz" />
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="label">Title</label>
+    <div class="field">
+      <input id="label" type="text" placeholder="e.g. HDG BUG" />
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="unitSuffix">Suffix</label>
+    <div class="field">
+      <input id="unitSuffix" type="text" placeholder="e.g. °, FT, %" />
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="disableTouchTap">Touch Tap</label>
+    <div class="field" style="align-items: center;">
+      <input id="disableTouchTap" type="checkbox" checked />
+      <label for="disableTouchTap" style="flex: none; text-align: left; cursor: pointer;">Disable touch strip tap</label>
+    </div>
+  </div>
+
+  <datalist id="simvarSuggestions"></datalist>
+  <datalist id="msfsUnits">
+    <option value="Degrees"></option>
+    <option value="Feet"></option>
+    <option value="Knots"></option>
+    <option value="Feet/minute"></option>
+    <option value="inHg"></option>
+    <option value="MHz"></option>
+    <option value="Percent"></option>
+    <option value="Number"></option>
+    <option value="Bool"></option>
+  </datalist>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const els = {
+      presetId: document.getElementById("presetId"),
+      presetDesc: document.getElementById("presetDesc"),
+      rotateType: document.getElementById("rotateType"),
+      kEventRows: document.getElementById("kEventRows"),
+      inputEventRows: document.getElementById("inputEventRows"),
+      incEvent: document.getElementById("incEvent"),
+      decEvent: document.getElementById("decEvent"),
+      inputEventName: document.getElementById("inputEventName"),
+      inputEventStep: document.getElementById("inputEventStep"),
+      pressEvent: document.getElementById("pressEvent"),
+      touchLayout: document.getElementById("touchLayout"),
+      feedbackVarName: document.getElementById("feedbackVarName"),
+      feedbackVarUnit: document.getElementById("feedbackVarUnit"),
+      feedbackVarType: document.getElementById("feedbackVarType"),
+      unitRow: document.getElementById("unitRow"),
+      simvarSuggestions: document.getElementById("simvarSuggestions"),
+      label: document.getElementById("label"),
+      unitSuffix: document.getElementById("unitSuffix"),
+    };
+
+    let catalog = { controls: [] };
+
+    function renderPresetOptions() {
+      const cur = MsfsPi.getSettings().presetId || "";
+      els.presetId.innerHTML = '<option value="">-- Custom / Select Preset --</option>';
+      (catalog.controls || [])
+        .filter((c) => c.kind === "dial")
+        .forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.label} (${c.category})`;
+          if (c.id === cur) opt.selected = true;
+          els.presetId.appendChild(opt);
+        });
+    }
+
+    function updateRotateVisibility() {
+      const isInput = els.rotateType.value === "input_event";
+      els.kEventRows.classList.toggle("hidden", isInput);
+      els.inputEventRows.classList.toggle("hidden", !isInput);
+      els.unitRow.classList.toggle("hidden", els.feedbackVarType.value === "string64");
+    }
+
+    function renderSimVarSuggestions() {
+      const seen = new Set();
+      els.simvarSuggestions.innerHTML = "";
+      (catalog.controls || []).forEach((c) => {
+        const name = c.feedbackVar?.name;
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.label = `${c.label} (${c.feedbackVar.unit || c.feedbackVar.valueType})`;
+        els.simvarSuggestions.appendChild(opt);
+      });
+    }
+
+    function populate(s) {
+      els.rotateType.value = s.rotateType || "k_event";
+      els.incEvent.value = s.incEvent || "";
+      els.decEvent.value = s.decEvent || "";
+      els.inputEventName.value = s.inputEventName || "";
+      els.inputEventStep.value = s.inputEventStep ?? 1;
+      els.pressEvent.value = s.pressEvent || "";
+      els.touchLayout.value = s.touchLayout || "$B1";
+      els.feedbackVarName.value = s.feedbackVarName || "";
+      els.feedbackVarUnit.value = s.feedbackVarUnit || "Number";
+      els.feedbackVarType.value = s.feedbackVarType || "float64";
+      els.label.value = s.label || "";
+      els.unitSuffix.value = s.unitSuffix || "";
+      updateRotateVisibility();
+    }
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        populate(s);
+        renderPresetOptions();
+      },
+      onStateChange(state) {
+        catalog = state;
+        renderPresetOptions();
+        renderSimVarSuggestions();
+      },
+    });
+
+    els.presetId.addEventListener("change", () => {
+      const id = els.presetId.value;
+      const ctrl = (catalog.controls || []).find((c) => c.id === id);
+      if (!ctrl) {
+        els.presetDesc.textContent = "";
+        MsfsPi.saveSettings({ presetId: "" });
+        return;
+      }
+      els.presetDesc.textContent = ctrl.description || "";
+      const patch = {
+        presetId: ctrl.id,
+        rotateType: "k_event",
+        incEvent: ctrl.incEvent || "",
+        decEvent: ctrl.decEvent || "",
+        pressEvent: ctrl.pressEvent || "",
+        feedbackVarName: ctrl.feedbackVar?.name || "",
+        feedbackVarUnit: ctrl.feedbackVar?.unit || "Number",
+        feedbackVarType: ctrl.feedbackVar?.valueType || "float64",
+        label: ctrl.label || "",
+        unitSuffix: ctrl.unitSuffix || "",
+      };
+      MsfsPi.saveSettings(patch);
+      populate({ ...MsfsPi.getSettings(), ...patch });
+    });
+
+    els.rotateType.addEventListener("change", () => {
+      updateRotateVisibility();
+      MsfsPi.saveSettings({ rotateType: els.rotateType.value });
+    });
+    els.incEvent.addEventListener("input", () => MsfsPi.saveSettings({ incEvent: els.incEvent.value }));
+    els.decEvent.addEventListener("input", () => MsfsPi.saveSettings({ decEvent: els.decEvent.value }));
+    els.inputEventName.addEventListener("input", () =>
+      MsfsPi.saveSettings({ inputEventName: els.inputEventName.value })
+    );
+    els.inputEventStep.addEventListener("change", () =>
+      MsfsPi.saveSettings({ inputEventStep: Number(els.inputEventStep.value) || 1 })
+    );
+    els.pressEvent.addEventListener("input", () =>
+      MsfsPi.saveSettings({ pressEvent: els.pressEvent.value })
+    );
+    els.touchLayout.addEventListener("change", () =>
+      MsfsPi.saveSettings({ touchLayout: els.touchLayout.value })
+    );
+    els.feedbackVarName.addEventListener("input", () =>
+      MsfsPi.saveSettings({ feedbackVarName: els.feedbackVarName.value })
+    );
+    els.feedbackVarUnit.addEventListener("input", () =>
+      MsfsPi.saveSettings({ feedbackVarUnit: els.feedbackVarUnit.value })
+    );
+    els.feedbackVarType.addEventListener("change", () => {
+      updateRotateVisibility();
+      if (els.feedbackVarType.value === "string64") {
+        els.feedbackVarUnit.value = "";
+        MsfsPi.saveSettings({ feedbackVarType: "string64", feedbackVarUnit: "" });
+      } else {
+        MsfsPi.saveSettings({ feedbackVarType: els.feedbackVarType.value });
+      }
+    });
+    els.label.addEventListener("input", () => MsfsPi.saveSettings({ label: els.label.value }));
+    els.unitSuffix.addEventListener("input", () =>
+      MsfsPi.saveSettings({ unitSuffix: els.unitSuffix.value })
+    );
+  </script>
+</body>
+</html>

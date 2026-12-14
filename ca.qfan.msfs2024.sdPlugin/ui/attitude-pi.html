@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Attitude (ADI)</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="section-title">Attitude Indicator (ADI)</div>
+
+  <div class="row">
+    <label for="adiTheme">Display</label>
+    <div class="field">
+      <select id="adiTheme">
+        <option value="wireframe">Wireframe / HUD (No Background)</option>
+        <option value="filled">Filled (Sky / Ground)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="adiStyle">Style</label>
+    <div class="field">
+      <select id="adiStyle">
+        <option value="western">Western (Moving Horizon)</option>
+        <option value="russian">Spinning W-Wings</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="showGuidance">Flight Dir</label>
+    <div class="field">
+      <select id="showGuidance">
+        <option value="true">Enabled (Magenta Steering Bars)</option>
+        <option value="false">Hidden</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="showWarnings">Alerts</label>
+    <div class="field">
+      <select id="showWarnings">
+        <option value="true">Enabled (STALL / OVERSPEED)</option>
+        <option value="false">Hidden (Slip Ball Only)</option>
+      </select>
+    </div>
+  </div>
+  <div class="hint">Rotate dial to adjust elevator pitch trim (push+turn for 4x step).</div>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const adiTheme = document.getElementById("adiTheme");
+    const adiStyle = document.getElementById("adiStyle");
+    const showGuidance = document.getElementById("showGuidance");
+    const showWarnings = document.getElementById("showWarnings");
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        adiTheme.value = s.adiTheme || "wireframe";
+        adiStyle.value = s.adiStyle || "western";
+        showGuidance.value = s.showGuidance === false ? "false" : "true";
+        showWarnings.value = s.showWarnings === false ? "false" : "true";
+      },
+      onStateChange() {},
+    });
+
+    adiTheme.addEventListener("change", () => MsfsPi.saveSettings({ adiTheme: adiTheme.value }));
+    adiStyle.addEventListener("change", () => MsfsPi.saveSettings({ adiStyle: adiStyle.value }));
+    showGuidance.addEventListener("change", () =>
+      MsfsPi.saveSettings({ showGuidance: showGuidance.value === "true" })
+    );
+    showWarnings.addEventListener("change", () =>
+      MsfsPi.saveSettings({ showWarnings: showWarnings.value === "true" })
+    );
+  </script>
+</body>
+</html>

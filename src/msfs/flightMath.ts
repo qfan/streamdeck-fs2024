@@ -95,13 +95,80 @@ export function formatNavFreqMHz(freqMHz: number): string {
 }
 
 /**
- * Formats a 4-digit octal transponder squawk code (0000-7777).
+ * Decodes a 16-bit Binary Coded Octal (`Bco16`) transponder integer from SimConnect
+ * (e.g., 0x1200 = 4608 -> "1200").
+ */
+export function decodeBco16Squawk(raw: number): string {
+  if (!Number.isFinite(raw) || raw < 0) {
+    return "----";
+  }
+  const v = Math.round(raw);
+  const d1 = (v >> 12) & 0x0f;
+  const d2 = (v >> 8) & 0x0f;
+  const d3 = (v >> 4) & 0x0f;
+  const d4 = v & 0x0f;
+  return `${d1}${d2}${d3}${d4}`;
+}
+
+/**
+ * Encodes a 4-digit squawk string/number (e.g., "1200") into `Bco16` integer (0x1200 = 4608).
+ */
+export function encodeBco16Squawk(code: string | number): number {
+  const clean = String(code).replace(/[^0-7]/g, "").padStart(4, "0").slice(-4);
+  return Number.parseInt(clean, 16);
+}
+
+/**
+ * Formats a 4-digit decimal transponder squawk code (0000-7777).
  */
 export function formatSquawkCode(code: number): string {
   if (!Number.isFinite(code) || code < 0) {
     return "----";
   }
   return String(Math.round(code)).padStart(4, "0").slice(-4);
+}
+
+/**
+ * Formats vertical speed in feet per minute (e.g. "+1,200", "-500", "0").
+ */
+export function formatVerticalSpeed(fpm: number): string {
+  if (!Number.isFinite(fpm)) return "---";
+  const rounded = Math.round(fpm / 50) * 50;
+  if (rounded === 0) return "0";
+  const prefix = rounded > 0 ? "+" : "-";
+  return `${prefix}${Math.abs(rounded).toLocaleString("en-US")}`;
+}
+
+/**
+ * Formats remaining fuel endurance as H:MM from total quantity and hourly burn rate.
+ */
+export function formatEndurance(fuelQty: number, fuelFlowPerHr: number): string {
+  if (!Number.isFinite(fuelQty) || !Number.isFinite(fuelFlowPerHr) || fuelFlowPerHr <= 0.5 || fuelQty <= 0) {
+    return "--:--";
+  }
+  const totalMinutes = Math.min(99 * 60 + 59, Math.round((fuelQty / fuelFlowPerHr) * 60));
+  const hrs = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  return `${hrs}:${String(mins).padStart(2, "0")}`;
+}
+
+export type XpdrDigitIndex = 0 | 1 | 2 | 3;
+export type XpdrCursorIndex = XpdrDigitIndex | 4;
+
+const XPDR_PLACES = ["1000", "100", "10", "1"] as const;
+
+export const XPDR_MODE_LABELS = ["OFF", "STBY", "TEST", "ON", "ALT", "GND"] as const;
+
+export function formatXpdrMode(state: number): string {
+  const idx = Math.round(state);
+  if (idx >= 0 && idx < XPDR_MODE_LABELS.length) {
+    return XPDR_MODE_LABELS[idx]!;
+  }
+  return "---";
+}
+
+export function getXpdrDigitEvent(cursor: XpdrDigitIndex, inc: boolean): string {
+  return `XPNDR_${XPDR_PLACES[cursor]}_${inc ? "INC" : "DEC"}`;
 }
 
 /**
@@ -157,4 +224,91 @@ export class TrendTracker {
     this.anchorTime = 0;
     this.direction = "steady";
   }
+}
+
+export type FuelUnitMode = "lbs" | "kg" | "gal";
+
+const LBS_TO_KG = 0.45359237;
+const KG_TO_LBS = 1 / LBS_TO_KG;
+const JET_A_LBS_PER_GAL = 6.7;
+
+export interface FuelMetricsInput {
+  unitMode: FuelUnitMode;
+  totalLbs: number;
+  totalGal: number;
+  engPphTotal: number;
+  turbPphTotal: number;
+  engGphTotal: number;
+  fbwKgHTotal?: number;
+}
+
+export interface FuelMetricsResult {
+  totalVal: number;
+  flowVal: number;
+  totalText: string;
+  flowText: string;
+  enduranceText: string;
+  unitLabel: "LBS" | "KG" | "GAL";
+}
+
+/**
+ * Compute formatted fuel quantity, fuel flow, and endurance across LBS / KG / GAL.
+ * Prioritizes FBW A32NX_ENGINE_FF (kg/h) when active, then ENG FUEL FLOW PPH,
+ * then TURB ENG FUEL FLOW PPH fallback.
+ */
+export function computeFuelMetrics(input: FuelMetricsInput): FuelMetricsResult {
+  const fbwKgH = Math.max(0, input.fbwKgHTotal ?? 0);
+  const engPph = Math.max(0, input.engPphTotal);
+  const turbPph = Math.max(0, input.turbPphTotal);
+  const engGph = Math.max(0, input.engGphTotal);
+
+  let flowPph = 0;
+  let flowKgh = 0;
+  if (fbwKgH > 0) {
+    flowKgh = fbwKgH;
+    flowPph = fbwKgH * KG_TO_LBS;
+  } else if (engPph > 0) {
+    flowPph = engPph;
+    flowKgh = engPph * LBS_TO_KG;
+  } else if (turbPph > 0) {
+    flowPph = turbPph;
+    flowKgh = turbPph * LBS_TO_KG;
+  }
+
+  if (input.unitMode === "gal") {
+    const totalVal = Math.max(0, input.totalGal);
+    const flowVal = engGph > 0 ? engGph : flowPph / JET_A_LBS_PER_GAL;
+    return {
+      totalVal,
+      flowVal,
+      totalText: totalVal.toFixed(1),
+      flowText: flowVal.toFixed(1),
+      enduranceText: formatEndurance(totalVal, flowVal),
+      unitLabel: "GAL",
+    };
+  }
+
+  if (input.unitMode === "kg") {
+    const totalVal = Math.max(0, input.totalLbs * LBS_TO_KG);
+    const flowVal = flowKgh;
+    return {
+      totalVal,
+      flowVal,
+      totalText: Math.round(totalVal).toLocaleString("en-US"),
+      flowText: Math.round(flowVal).toLocaleString("en-US"),
+      enduranceText: formatEndurance(totalVal, flowVal),
+      unitLabel: "KG",
+    };
+  }
+
+  const totalVal = Math.max(0, input.totalLbs);
+  const flowVal = flowPph;
+  return {
+    totalVal,
+    flowVal,
+    totalText: Math.round(totalVal).toLocaleString("en-US"),
+    flowText: Math.round(flowVal).toLocaleString("en-US"),
+    enduranceText: formatEndurance(totalVal, flowVal),
+    unitLabel: "LBS",
+  };
 }

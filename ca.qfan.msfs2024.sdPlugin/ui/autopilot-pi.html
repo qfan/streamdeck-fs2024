@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Autopilot</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="section-title">Autopilot MCP</div>
+
+  <div class="row">
+    <label for="activeTarget">Dial Target</label>
+    <div class="field">
+      <select id="activeTarget">
+        <option value="ALT">Selected Altitude (ALT)</option>
+        <option value="VS">Vertical Speed (VS)</option>
+        <option value="HDG">Heading Bug (HDG)</option>
+        <option value="SPD">Selected Airspeed (SPD)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="pressMode">Short Press</label>
+    <div class="field">
+      <select id="pressMode">
+        <option value="cycle_target">Cycle Target (ALT / VS / HDG / SPD)</option>
+        <option value="toggle_mode">Toggle Active Mode (ALT / VS / HDG / FLC)</option>
+        <option value="toggle_ap">Toggle AP Master</option>
+      </select>
+    </div>
+  </div>
+  <div class="hint">Long press (0.5s): always toggles AP Master. Rotate dial: adjust selected target (push+turn for coarse step).</div>
+
+  <div class="row">
+    <label for="disableTouchTap">Touch Tap</label>
+    <div class="field" style="align-items: center;">
+      <input id="disableTouchTap" type="checkbox" checked />
+      <label for="disableTouchTap" style="flex: none; text-align: left; cursor: pointer;">Disable touch strip tap</label>
+    </div>
+  </div>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const activeTarget = document.getElementById("activeTarget");
+    const pressMode = document.getElementById("pressMode");
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        activeTarget.value = s.activeTarget || "ALT";
+        pressMode.value = s.pressMode || "cycle_target";
+      },
+      onStateChange() {},
+    });
+
+    activeTarget.addEventListener("change", () =>
+      MsfsPi.saveSettings({ activeTarget: activeTarget.value })
+    );
+    pressMode.addEventListener("change", () =>
+      MsfsPi.saveSettings({ pressMode: pressMode.value })
+    );
+  </script>
+</body>
+</html>

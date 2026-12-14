@@ -28,5 +28,14 @@ describe("SimCatalog", () => {
 
     const baro = getSimCatalogControl("BARO_KNOB");
     expect(baro?.feedbackVar?.unit).toBe("inHg");
+
+    const ident = getSimCatalogControl("XPDR_IDENT");
+    expect(ident?.pressEvent).toBe("XPNDR_IDENT_TOGGLE");
+    expect(ident?.feedbackVar?.name).toBe("TRANSPONDER IDENT:1");
+
+    const dme1 = getSimCatalogControl("NAV1_DME");
+    expect(dme1?.feedbackVar?.name).toBe("NAV DME:1");
+    expect(dme1?.feedbackVar?.unit).toBe("Nautical miles");
+    expect(dme1?.decimals).toBe(1);
   });
 });

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Fuel</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="section-title">Fuel &amp; Endurance</div>
+
+  <div class="row">
+    <label for="unitMode">Units</label>
+    <div class="field">
+      <select id="unitMode">
+        <option value="lbs">Pounds (LBS / PPH)</option>
+        <option value="kg">Kilograms (KG / KGH)</option>
+        <option value="gal">Gallons (GAL / GPH)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="secondaryMode">Secondary</label>
+    <div class="field">
+      <select id="secondaryMode">
+        <option value="ff">Fuel Flow (FF)</option>
+        <option value="end">Endurance (H:MM)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="lowFuelThreshold">Low Alert</label>
+    <div class="field">
+      <input id="lowFuelThreshold" type="number" min="0" step="10" value="0" />
+    </div>
+  </div>
+  <div class="hint">Set Low Alert &gt; 0 (in selected units) to flash LOW FUEL. Short press: FF / END; Long press: LBS / KG / GAL.</div>
+
+  <div class="row">
+    <label for="disableTouchTap">Touch Tap</label>
+    <div class="field" style="align-items: center;">
+      <input id="disableTouchTap" type="checkbox" checked />
+      <label for="disableTouchTap" style="flex: none; text-align: left; cursor: pointer;">Disable touch strip tap</label>
+    </div>
+  </div>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const unitMode = document.getElementById("unitMode");
+    const secondaryMode = document.getElementById("secondaryMode");
+    const lowFuelThreshold = document.getElementById("lowFuelThreshold");
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        unitMode.value = s.unitMode || "lbs";
+        secondaryMode.value = s.secondaryMode || "ff";
+        lowFuelThreshold.value = s.lowFuelThreshold ?? 0;
+      },
+      onStateChange() {},
+    });
+
+    unitMode.addEventListener("change", () => MsfsPi.saveSettings({ unitMode: unitMode.value }));
+    secondaryMode.addEventListener("change", () =>
+      MsfsPi.saveSettings({ secondaryMode: secondaryMode.value })
+    );
+    const saveThresh = () =>
+      MsfsPi.saveSettings({ lowFuelThreshold: Math.max(0, Number(lowFuelThreshold.value) || 0) });
+    lowFuelThreshold.addEventListener("change", saveThresh);
+    lowFuelThreshold.addEventListener("input", saveThresh);
+  </script>
+</body>
+</html>

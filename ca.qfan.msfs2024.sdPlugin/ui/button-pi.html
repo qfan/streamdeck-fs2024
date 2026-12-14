@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Button / Indicator</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="callout">
+    <strong>Quick Start:</strong> Pick a <strong>Preset</strong> below to auto-fill everything. For full multi-value gauges (<em>VOR / DME, Airspeed, Altitude, Fuel, Airbus FCU</em>), drag those dedicated actions from the sidebar instead.
+  </div>
+
+  <div class="section-title">1. Quick Preset (Easiest)</div>
+
+  <div class="row">
+    <label for="category">Category</label>
+    <div class="field">
+      <select id="category"><option value="">All Categories</option></select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="search">Search</label>
+    <div class="field">
+      <input id="search" type="text" placeholder="Filter by name, e.g. dme, flaps, ap..." />
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="presetId">Preset</label>
+    <div class="field">
+      <select id="presetId"><option value="">-- Choose Preset (or Configure Manually Below) --</option></select>
+    </div>
+  </div>
+  <div id="presetDesc" class="hint"></div>
+
+  <div class="section-title">2. Key Display &amp; Live Data</div>
+
+  <div class="row">
+    <label for="feedbackMode">Display Mode</label>
+    <div class="field">
+      <select id="feedbackMode">
+        <option value="indicator">Indicator / Annunciator Light (ON / OFF)</option>
+        <option value="readout">Live Value Readout (Number or Text)</option>
+        <option value="none">Static Label Only</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="feedbackFields">
+    <div class="row">
+      <label for="feedbackVarName">SimVar</label>
+      <div class="field">
+        <input id="feedbackVarName" type="text" list="simvarSuggestions" placeholder="Type to search, e.g. NAV DME:1 or AUTOPILOT MASTER" />
+      </div>
+    </div>
+
+    <div id="simvarFixBanner" class="fix-banner hidden">
+      <span id="simvarFixText"></span>
+      <button id="simvarFixBtn" type="button">Fix</button>
+    </div>
+
+    <div class="row">
+      <label for="feedbackVarType">Value Format</label>
+      <div class="field">
+        <select id="feedbackVarType">
+          <option value="bool">On / Off Switch (bool)</option>
+          <option value="float64">Decimal Number (float64 — DME, Alt, Speed)</option>
+          <option value="int32">Whole Number / Mode (int32 — Enum)</option>
+          <option value="string64">Text (string64 — Station ID, Callsign)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="unitRow" class="row">
+      <label for="feedbackVarUnit">MSFS Unit</label>
+      <div class="field">
+        <input id="feedbackVarUnit" type="text" list="msfsUnits" placeholder="e.g. Nautical miles, Degrees, Feet, Bool" />
+      </div>
+    </div>
+
+    <div id="stateLabelsRow" class="row">
+      <label for="valueLabels">State Labels</label>
+      <div class="field">
+        <input id="valueLabels" type="text" placeholder="Optional: OFF, ON or UP, DOWN" />
+      </div>
+    </div>
+
+    <div id="readoutFormatRow" class="row">
+      <label for="unitSuffix">Suffix / Dec</label>
+      <div class="field">
+        <input id="unitSuffix" type="text" placeholder="Unit label, e.g. NM, °, FT" />
+        <input id="decimals" type="number" min="0" max="4" placeholder="Dec" style="flex: 0 0 64px;" />
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="label">Key Label</label>
+    <div class="field">
+      <input id="label" type="text" placeholder="Short title on button, e.g. DME 1" />
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="followTheme">Colors</label>
+    <div class="field" style="align-items: center;">
+      <input id="followTheme" type="checkbox" checked />
+      <label for="followTheme" style="flex: none; text-align: left; cursor: pointer;">Follow Global Theme</label>
+    </div>
+  </div>
+
+  <div id="customColorsRow" class="row hidden">
+    <label></label>
+    <div class="field" style="align-items: center;">
+      <span>ON</span>
+      <input id="onColor" type="color" value="#38bdf8" />
+      <span>OFF</span>
+      <input id="offColor" type="color" value="#0b0f17" />
+    </div>
+  </div>
+
+  <div class="section-title">3. On Button Press (Optional)</div>
+
+  <div class="row">
+    <label for="commandType">Action Type</label>
+    <div class="field">
+      <select id="commandType">
+        <option value="none">Display Only (No Press Command)</option>
+        <option value="k_event">K-Event (Standard SimConnect Command)</option>
+        <option value="input_event">B-Event (MSFS 2024 InputEvent)</option>
+        <option value="simvar">Writable SimVar</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="commandFields">
+    <div class="row">
+      <label for="commandName">Event / Name</label>
+      <div class="field">
+        <input id="commandName" type="text" placeholder="e.g. AP_MASTER or AUTOPILOT_HDG" />
+      </div>
+    </div>
+
+    <div id="inputEventPickerRow" class="row hidden">
+      <label for="inputEventPicker">Discovered</label>
+      <div class="field">
+        <select id="inputEventPicker"><option value="">-- Pick Aircraft InputEvent --</option></select>
+      </div>
+    </div>
+
+    <div class="row">
+      <label for="commandData">Value / Data</label>
+      <div class="field">
+        <input id="commandData" type="number" value="0" />
+      </div>
+    </div>
+  </div>
+
+  <datalist id="simvarSuggestions"></datalist>
+  <datalist id="msfsUnits">
+    <option value="Bool"></option>
+    <option value="Nautical miles"></option>
+    <option value="Feet"></option>
+    <option value="Knots"></option>
+    <option value="Degrees"></option>
+    <option value="Percent"></option>
+    <option value="Pounds"></option>
+    <option value="Gallons"></option>
+    <option value="MHz"></option>
+    <option value="inHg"></option>
+    <option value="Feet/minute"></option>
+    <option value="Pounds per hour"></option>
+    <option value="Number"></option>
+    <option value="Enum"></option>
+  </datalist>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const els = {
+      category: document.getElementById("category"),
+      search: document.getElementById("search"),
+      presetId: document.getElementById("presetId"),
+      presetDesc: document.getElementById("presetDesc"),
+      commandType: document.getElementById("commandType"),
+      commandFields: document.getElementById("commandFields"),
+      commandName: document.getElementById("commandName"),
+      inputEventPickerRow: document.getElementById("inputEventPickerRow"),
+      inputEventPicker: document.getElementById("inputEventPicker"),
+      commandData: document.getElementById("commandData"),
+      feedbackMode: document.getElementById("feedbackMode"),
+      feedbackFields: document.getElementById("feedbackFields"),
+      feedbackVarName: document.getElementById("feedbackVarName"),
+      feedbackVarUnit: document.getElementById("feedbackVarUnit"),
+      feedbackVarType: document.getElementById("feedbackVarType"),
+      unitRow: document.getElementById("unitRow"),
+      stateLabelsRow: document.getElementById("stateLabelsRow"),
+      readoutFormatRow: document.getElementById("readoutFormatRow"),
+      simvarFixBanner: document.getElementById("simvarFixBanner"),
+      simvarFixText: document.getElementById("simvarFixText"),
+      simvarFixBtn: document.getElementById("simvarFixBtn"),
+      simvarSuggestions: document.getElementById("simvarSuggestions"),
+      label: document.getElementById("label"),
+      valueLabels: document.getElementById("valueLabels"),
+      unitSuffix: document.getElementById("unitSuffix"),
+      decimals: document.getElementById("decimals"),
+      followTheme: document.getElementById("followTheme"),
+      customColorsRow: document.getElementById("customColorsRow"),
+      onColor: document.getElementById("onColor"),
+      offColor: document.getElementById("offColor"),
+    };
+
+    let catalog = { categories: [], controls: [], inputEvents: [] };
+    let pendingFix = null;
+
+    function buildPresetPatch(ctrl) {
+      const hasCommand = Boolean(ctrl.pressEvent);
+      return {
+        presetId: ctrl.id,
+        commandType: hasCommand ? "k_event" : "none",
+        commandName: ctrl.pressEvent || "",
+        commandData: ctrl.pressData ?? 0,
+        feedbackMode: ctrl.kind === "readout" ? "readout" : ctrl.feedbackVar ? "indicator" : "none",
+        feedbackVarName: ctrl.feedbackVar?.name || "",
+        feedbackVarUnit: ctrl.feedbackVar?.unit ?? "Bool",
+        feedbackVarType: ctrl.feedbackVar?.valueType || "bool",
+        label: ctrl.label || "",
+        valueLabels: ctrl.valueLabels || "",
+        unitSuffix: ctrl.unitSuffix || "",
+        decimals: ctrl.decimals,
+      };
+    }
+
+    function applyPatch(patch, desc) {
+      els.presetDesc.textContent = desc || "";
+      MsfsPi.saveSettings(patch);
+      populateFromSettings({ ...MsfsPi.getSettings(), ...patch });
+      renderPresetOptions();
+    }
+
+    function renderSimVarSuggestions() {
+      const seen = new Set();
+      els.simvarSuggestions.innerHTML = "";
+      (catalog.controls || []).forEach((c) => {
+        const name = c.feedbackVar?.name;
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.label = `${c.label} (${c.feedbackVar.unit || c.feedbackVar.valueType})`;
+        els.simvarSuggestions.appendChild(opt);
+      });
+    }
+
+    function updateVisibility() {
+      const cmd = els.commandType.value;
+      els.commandFields.classList.toggle("hidden", cmd === "none");
+      els.inputEventPickerRow.classList.toggle("hidden", cmd !== "input_event");
+
+      const fbMode = els.feedbackMode.value;
+      const isStatic = fbMode === "none";
+      const isReadout = fbMode === "readout";
+      const isString = els.feedbackVarType.value === "string64";
+
+      els.feedbackFields.classList.toggle("hidden", isStatic);
+      els.unitRow.classList.toggle("hidden", isStatic || isString);
+      els.stateLabelsRow.classList.toggle("hidden", isStatic || isReadout);
+      els.readoutFormatRow.classList.toggle("hidden", isStatic || !isReadout);
+    }
+
+    function validateSimVarInput() {
+      pendingFix = null;
+      const typed = (els.feedbackVarName.value || "").trim();
+      const upper = typed.toUpperCase();
+      const fbMode = els.feedbackMode.value;
+      if (!typed || fbMode === "none") {
+        els.simvarFixBanner.classList.add("hidden");
+        return;
+      }
+
+      // 1. User typed a Preset ID (e.g. NAV1_DME) into the SimVar field
+      const byId = (catalog.controls || []).find((c) => c.id.toUpperCase() === upper);
+      if (byId && byId.feedbackVar && byId.feedbackVar.name.toUpperCase() !== upper) {
+        pendingFix = () => applyPatch(buildPresetPatch(byId), byId.description);
+        els.simvarFixText.textContent = `“${typed}” is a Preset ID, not a SimVar name.`;
+        els.simvarFixBtn.textContent = `Use ${byId.label}`;
+        els.simvarFixBanner.classList.remove("hidden");
+        return;
+      }
+
+      // 2. Typed SimVar matches catalog entry, check Type / Unit mismatch (e.g. string64 on float64)
+      const byVar = (catalog.controls || []).find(
+        (c) => c.feedbackVar && c.feedbackVar.name.toUpperCase() === upper
+      );
+      if (byVar && byVar.feedbackVar) {
+        const expectedType = byVar.feedbackVar.valueType;
+        const expectedUnit = byVar.feedbackVar.unit || "";
+        const curType = els.feedbackVarType.value;
+        const curUnit = (els.feedbackVarUnit.value || "").trim();
+        const typeMismatch = curType !== expectedType;
+        const unitMismatch = !expectedType.startsWith("string") && expectedUnit && curUnit.toLowerCase() !== expectedUnit.toLowerCase();
+        if (typeMismatch || unitMismatch) {
+          pendingFix = () => {
+            const patch = {
+              feedbackVarType: expectedType,
+              feedbackVarUnit: expectedUnit,
+              ...(byVar.kind === "readout" ? { feedbackMode: "readout" } : {}),
+              ...(byVar.decimals !== undefined && (els.decimals.value === "") ? { decimals: byVar.decimals } : {}),
+              ...(byVar.unitSuffix && !els.unitSuffix.value ? { unitSuffix: byVar.unitSuffix } : {}),
+              ...(!els.label.value ? { label: byVar.label } : {}),
+            };
+            applyPatch(patch, byVar.description);
+          };
+          els.simvarFixText.textContent = `${byVar.feedbackVar.name} expects ${expectedType}${expectedUnit ? ` (${expectedUnit})` : ""}.`;
+          els.simvarFixBtn.textContent = "Auto-Fix";
+          els.simvarFixBanner.classList.remove("hidden");
+          return;
+        }
+      }
+
+      els.simvarFixBanner.classList.add("hidden");
+    }
+
+    function renderPresetOptions() {
+      const cat = els.category.value;
+      const q = (els.search.value || "").trim().toLowerCase();
+      const cur = MsfsPi.getSettings().presetId || "";
+      els.presetId.innerHTML = '<option value="">-- Choose Preset (or Configure Manually Below) --</option>';
+      catalog.controls
+        .filter((c) => c.kind !== "dial")
+        .filter((c) => (!cat || c.category === cat))
+        .filter(
+          (c) =>
+            !q ||
+            c.id.toLowerCase().includes(q) ||
+            c.label.toLowerCase().includes(q) ||
+            c.description.toLowerCase().includes(q) ||
+            (c.feedbackVar?.name || "").toLowerCase().includes(q)
+        )
+        .forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.label} — ${c.category}`;
+          if (c.id === cur) opt.selected = true;
+          els.presetId.appendChild(opt);
+        });
+    }
+
+    function renderInputEventOptions() {
+      els.inputEventPicker.innerHTML = '<option value="">-- Pick Aircraft InputEvent --</option>';
+      (catalog.inputEvents || []).forEach((ev) => {
+        const opt = document.createElement("option");
+        opt.value = ev.name;
+        opt.textContent = ev.name;
+        els.inputEventPicker.appendChild(opt);
+      });
+    }
+
+    function populateFromSettings(s) {
+      els.commandType.value =
+        s.commandType || (!s.commandName && s.feedbackMode === "readout" ? "none" : "k_event");
+      els.commandName.value = s.commandName || "";
+      els.commandData.value = s.commandData ?? 0;
+      els.feedbackMode.value = s.feedbackMode || "indicator";
+      els.feedbackVarName.value = s.feedbackVarName || "";
+      els.feedbackVarUnit.value = s.feedbackVarUnit ?? "Bool";
+      els.feedbackVarType.value = s.feedbackVarType || "bool";
+      els.label.value = s.label || "";
+      els.valueLabels.value = s.valueLabels || "";
+      els.unitSuffix.value = s.unitSuffix || "";
+      els.decimals.value = s.decimals ?? "";
+      const follow = s.followTheme !== false;
+      els.followTheme.checked = follow;
+      els.customColorsRow.classList.toggle("hidden", follow);
+      els.onColor.value = s.onColor || "#38bdf8";
+      els.offColor.value = s.offColor || "#0b0f17";
+      renderInputEventOptions();
+      updateVisibility();
+      validateSimVarInput();
+    }
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        populateFromSettings(s);
+        renderPresetOptions();
+      },
+      onStateChange(state) {
+        catalog = state;
+        const prevCat = els.category.value;
+        els.category.innerHTML = '<option value="">All Categories</option>';
+        (state.categories || []).forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          if (c === prevCat) opt.selected = true;
+          els.category.appendChild(opt);
+        });
+        renderPresetOptions();
+        renderSimVarSuggestions();
+        renderInputEventOptions();
+        validateSimVarInput();
+      },
+    });
+
+    els.simvarFixBtn.addEventListener("click", () => {
+      if (pendingFix) pendingFix();
+    });
+
+    els.category.addEventListener("change", renderPresetOptions);
+    els.search.addEventListener("input", renderPresetOptions);
+    els.presetId.addEventListener("change", () => {
+      const id = els.presetId.value;
+      const ctrl = (catalog.controls || []).find((c) => c.id === id);
+      if (!ctrl) {
+        els.presetDesc.textContent = "";
+        MsfsPi.saveSettings({ presetId: "" });
+        return;
+      }
+      applyPatch(buildPresetPatch(ctrl), ctrl.description);
+    });
+
+    els.commandType.addEventListener("change", () => {
+      updateVisibility();
+      MsfsPi.saveSettings({ commandType: els.commandType.value });
+    });
+    els.inputEventPicker.addEventListener("change", () => {
+      if (els.inputEventPicker.value) {
+        els.commandName.value = els.inputEventPicker.value;
+        MsfsPi.saveSettings({ commandName: els.inputEventPicker.value });
+      }
+    });
+    els.commandName.addEventListener("input", () =>
+      MsfsPi.saveSettings({ commandName: els.commandName.value })
+    );
+    els.commandData.addEventListener("change", () =>
+      MsfsPi.saveSettings({ commandData: Number(els.commandData.value) || 0 })
+    );
+    els.feedbackMode.addEventListener("change", () => {
+      updateVisibility();
+      validateSimVarInput();
+      MsfsPi.saveSettings({ feedbackMode: els.feedbackMode.value });
+    });
+    els.feedbackVarName.addEventListener("input", () => {
+      validateSimVarInput();
+      MsfsPi.saveSettings({ feedbackVarName: els.feedbackVarName.value });
+    });
+    els.feedbackVarUnit.addEventListener("input", () => {
+      validateSimVarInput();
+      MsfsPi.saveSettings({ feedbackVarUnit: els.feedbackVarUnit.value });
+    });
+    els.feedbackVarType.addEventListener("change", () => {
+      if (els.feedbackVarType.value === "string64") {
+        els.feedbackVarUnit.value = "";
+        MsfsPi.saveSettings({ feedbackVarType: "string64", feedbackVarUnit: "" });
+      } else {
+        MsfsPi.saveSettings({ feedbackVarType: els.feedbackVarType.value });
+      }
+      updateVisibility();
+      validateSimVarInput();
+    });
+    els.label.addEventListener("input", () => MsfsPi.saveSettings({ label: els.label.value }));
+    els.valueLabels.addEventListener("input", () =>
+      MsfsPi.saveSettings({ valueLabels: els.valueLabels.value })
+    );
+    els.unitSuffix.addEventListener("input", () =>
+      MsfsPi.saveSettings({ unitSuffix: els.unitSuffix.value })
+    );
+    els.decimals.addEventListener("change", () => {
+      const raw = els.decimals.value.trim();
+      MsfsPi.saveSettings({
+        decimals: raw === "" ? undefined : Math.max(0, Math.min(4, Number(raw) || 0)),
+      });
+    });
+    els.followTheme.addEventListener("change", () => {
+      els.customColorsRow.classList.toggle("hidden", els.followTheme.checked);
+      MsfsPi.saveSettings({ followTheme: els.followTheme.checked });
+    });
+    els.onColor.addEventListener("input", () =>
+      MsfsPi.saveSettings({ onColor: els.onColor.value, followTheme: false })
+    );
+    els.offColor.addEventListener("input", () =>
+      MsfsPi.saveSettings({ offColor: els.offColor.value, followTheme: false })
+    );
+  </script>
+</body>
+</html>

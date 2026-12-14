@@ -43,6 +43,8 @@ export interface SimCatalogControl {
   inputEventHint?: string;
   /** Optional unit suffix for generic readouts */
   unitSuffix?: string;
+  /** Optional decimal places for float64 generic readouts */
+  decimals?: number;
   /** Optional comma-separated labels for discrete integer states */
   valueLabels?: string;
 }

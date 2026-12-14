@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS VOR / DME / ADF</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="section-title">VOR / DME / ADF Receiver</div>
+
+  <div class="row">
+    <label for="navSource">Receiver</label>
+    <div class="field">
+      <select id="navSource">
+        <option value="NAV1">NAV 1 (VOR/DME 1)</option>
+        <option value="NAV2">NAV 2 (VOR/DME 2)</option>
+        <option value="ADF">ADF 1 (NDB Bearing)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="subMetric">Key Bottom</label>
+    <div class="field">
+      <select id="subMetric">
+        <option value="obs">OBS Course / ADF Card (°)</option>
+        <option value="speed">DME Groundspeed (KT) / ADF Signal</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="shortPressAction">Short Press</label>
+    <div class="field">
+      <select id="shortPressAction">
+        <option value="cycle_nav">Cycle NAV 1 → NAV 2 → ADF</option>
+        <option value="toggle_sub">Toggle OBS/Card ↔ Speed/Signal</option>
+        <option value="swap_nav">Swap Active / Standby</option>
+        <option value="none">Do Nothing</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="longPressAction">Long Press</label>
+    <div class="field">
+      <select id="longPressAction">
+        <option value="toggle_sub">Toggle OBS/Card ↔ Speed/Signal</option>
+        <option value="cycle_nav">Cycle NAV 1 → NAV 2 → ADF</option>
+        <option value="swap_nav">Swap Active / Standby</option>
+        <option value="none">Do Nothing</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="disableTouchTap">Touch Tap</label>
+    <div class="field" style="align-items: center;">
+      <input id="disableTouchTap" type="checkbox" checked />
+      <label for="disableTouchTap" style="flex: none; text-align: left; cursor: pointer;">Disable touch strip tap</label>
+    </div>
+  </div>
+  <div class="hint">VOR/DME shows Ident, Frequency, DME (NM), Radial (R), TO/FROM, OBS, and Speed. ADF shows Ident, kHz, Bearing TO station, Radial (R), and ADF Card / Signal. Dial rotation adjusts OBS or ADF Card.</div>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const navSource = document.getElementById("navSource");
+    const subMetric = document.getElementById("subMetric");
+    const shortPressAction = document.getElementById("shortPressAction");
+    const longPressAction = document.getElementById("longPressAction");
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        navSource.value = s.navSource || (s.navIndex === 2 ? "NAV2" : "NAV1");
+        subMetric.value = s.subMetric || "obs";
+        shortPressAction.value = s.shortPressAction || "cycle_nav";
+        longPressAction.value = s.longPressAction || "toggle_sub";
+      },
+      onStateChange() {},
+    });
+
+    navSource.addEventListener("change", () =>
+      MsfsPi.saveSettings({
+        navSource: navSource.value,
+        navIndex: navSource.value === "NAV2" ? 2 : 1,
+      })
+    );
+    subMetric.addEventListener("change", () =>
+      MsfsPi.saveSettings({ subMetric: subMetric.value })
+    );
+    shortPressAction.addEventListener("change", () =>
+      MsfsPi.saveSettings({ shortPressAction: shortPressAction.value })
+    );
+    longPressAction.addEventListener("change", () =>
+      MsfsPi.saveSettings({ longPressAction: longPressAction.value })
+    );
+  </script>
+</body>
+</html>

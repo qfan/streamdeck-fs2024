@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Airspeed</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="section-title">Airspeed</div>
+
+  <div class="row">
+    <label for="speedMode">Speed Type</label>
+    <div class="field">
+      <select id="speedMode">
+        <option value="ias">IAS (Indicated)</option>
+        <option value="tas">TAS (True)</option>
+        <option value="gs">GS (Ground Speed)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="unitMode">Units</label>
+    <div class="field">
+      <select id="unitMode">
+        <option value="kts">Knots (KTS)</option>
+        <option value="kmh">Kilometers/hr (KM/H)</option>
+      </select>
+    </div>
+  </div>
+  <div class="hint">Short press: cycle IAS / TAS / GS. Long press (0.5s): toggle KTS / KM/H.</div>
+
+  <div class="row">
+    <label for="followTheme">Color</label>
+    <div class="field" style="align-items: center;">
+      <input id="followTheme" type="checkbox" checked />
+      <label for="followTheme" style="flex: none; text-align: left; cursor: pointer;">Follow Global Theme</label>
+    </div>
+  </div>
+
+  <div id="customColorRow" class="row hidden">
+    <label for="accentColor">Accent</label>
+    <div class="field">
+      <input id="accentColor" type="color" value="#38bdf8" />
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="disableTouchTap">Touch Tap</label>
+    <div class="field" style="align-items: center;">
+      <input id="disableTouchTap" type="checkbox" checked />
+      <label for="disableTouchTap" style="flex: none; text-align: left; cursor: pointer;">Disable touch strip tap</label>
+    </div>
+  </div>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const speedMode = document.getElementById("speedMode");
+    const unitMode = document.getElementById("unitMode");
+    const followTheme = document.getElementById("followTheme");
+    const customColorRow = document.getElementById("customColorRow");
+    const accentColor = document.getElementById("accentColor");
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        speedMode.value = s.speedMode || "ias";
+        unitMode.value = s.unitMode || "kts";
+        const follow = s.followTheme !== false;
+        followTheme.checked = follow;
+        customColorRow.classList.toggle("hidden", follow);
+        accentColor.value = s.accentColor || "#38bdf8";
+      },
+      onStateChange() {},
+    });
+
+    speedMode.addEventListener("change", () => MsfsPi.saveSettings({ speedMode: speedMode.value }));
+    unitMode.addEventListener("change", () => MsfsPi.saveSettings({ unitMode: unitMode.value }));
+    followTheme.addEventListener("change", () => {
+      customColorRow.classList.toggle("hidden", followTheme.checked);
+      MsfsPi.saveSettings({ followTheme: followTheme.checked });
+    });
+    accentColor.addEventListener("input", () =>
+      MsfsPi.saveSettings({ accentColor: accentColor.value, followTheme: false })
+    );
+  </script>
+</body>
+</html>

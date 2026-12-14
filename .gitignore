@@ -1,5 +1,6 @@
 # Dependencies & build output
 node_modules/
+logs/
 ca.qfan.msfs2024.sdPlugin/bin/
 ca.qfan.msfs2024.sdPlugin/logs/
 *.streamDeckPlugin

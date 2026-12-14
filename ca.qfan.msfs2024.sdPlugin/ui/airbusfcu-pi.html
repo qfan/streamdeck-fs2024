@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Airbus FCU</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="section-title">Airbus FCU Knob</div>
+
+  <div class="row">
+    <label for="knob">FCU Knob</label>
+    <div class="field">
+      <select id="knob">
+        <option value="SPD">SPD / MACH</option>
+        <option value="HDG">HDG / TRK</option>
+        <option value="ALT">ALT</option>
+        <option value="VS">V/S / FPA</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="compatMode">Compatibility</label>
+    <div class="field">
+      <select id="compatMode">
+        <option value="auto">Auto (Most Compatible — Input Events / FBW / Fenix / Standard)</option>
+        <option value="input_events">MSFS 2024 Input Events (iniBuilds A320v2 / A330)</option>
+        <option value="fbw">FlyByWire A32NX (A32NX.FCU_*)</option>
+        <option value="fenix">Fenix A32X (L:S_FCU_* / L:E_FCU_*)</option>
+        <option value="slot">Standard MSFS Slot Index (*_SLOT_INDEX_SET)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label>Active Profile</label>
+    <div class="field" style="align-items: center;">
+      <span id="detectedProfileText" style="color: #93c5fd; font-size: 12px;">Waiting for sim...</span>
+    </div>
+  </div>
+
+  <div class="section-title">Push / Pull / Touch Mapping</div>
+
+  <div class="row">
+    <label for="shortPressAction">Short Press</label>
+    <div class="field">
+      <select id="shortPressAction">
+        <option value="push">Push (Managed)</option>
+        <option value="pull">Pull (Selected)</option>
+        <option value="toggle">Toggle Managed / Selected</option>
+        <option value="alt_step">Toggle ALT Step (100 / 1000 ft)</option>
+        <option value="none">Do Nothing</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="longPressAction">Long Press</label>
+    <div class="field">
+      <select id="longPressAction">
+        <option value="pull">Pull (Selected)</option>
+        <option value="push">Push (Managed)</option>
+        <option value="toggle">Toggle Managed / Selected</option>
+        <option value="alt_step">Toggle ALT Step (100 / 1000 ft)</option>
+        <option value="none">Do Nothing</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="touchTapAction">Touch Tap</label>
+    <div class="field">
+      <select id="touchTapAction">
+        <option value="none">Do Nothing</option>
+        <option value="push">Push (Managed)</option>
+        <option value="pull">Pull (Selected)</option>
+        <option value="toggle">Toggle Managed / Selected</option>
+        <option value="alt_step">Toggle ALT Step (100 / 1000 ft)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="altStep">ALT Increment</label>
+    <div class="field">
+      <select id="altStep">
+        <option value="100">100 ft (Push+Turn = 1000 ft)</option>
+        <option value="1000">1000 ft</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="hint">Auto checks FlyByWire, discovered MSFS 2024 FCU Input Events (iniBuilds A320v2/A330), Fenix L:Vars, and falls back to standard MSFS Slot Index events. Note: pure SimConnect has no WASM bridge, so Fenix support depends on exposed global L:Vars or Fenix Input Events.</div>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const knob = document.getElementById("knob");
+    const compatMode = document.getElementById("compatMode");
+    const shortPressAction = document.getElementById("shortPressAction");
+    const longPressAction = document.getElementById("longPressAction");
+    const touchTapAction = document.getElementById("touchTapAction");
+    const altStep = document.getElementById("altStep");
+    const detectedProfileText = document.getElementById("detectedProfileText");
+
+    const IE_PREFIXES = ["AIRLINER_MCU_", "FCU_SPD_", "FCU_HDG_", "FCU_ALT_", "FCU_VS_", "AIRBUS_FCU_", "FNX320_FCU_"];
+
+    function describeDetected(state) {
+      const mode = compatMode.value || "auto";
+      if (mode === "input_events") return "Manual: MSFS 2024 Input Events";
+      if (mode === "fbw") return "Manual: FlyByWire A32NX";
+      if (mode === "fenix") return "Manual: Fenix L:Vars";
+      if (mode === "slot") return "Manual: Standard MSFS Slot Index";
+
+      const hay = `${state.activeAircraft || ""} ${state.atcModel || ""}`.toLowerCase();
+      if (hay.includes("flybywire") || hay.includes("a32nx") || hay.includes("a380x") || hay.includes("fbw")) {
+        return "Auto → FlyByWire A32NX";
+      }
+      const ies = (state.inputEvents || []).map((e) => (e.name || "").toUpperCase());
+      if (ies.some((n) => IE_PREFIXES.some((p) => n.includes(p)))) {
+        return "Auto → MSFS 2024 Input Events";
+      }
+      if (hay.includes("fenix") || hay.includes("fnx")) {
+        return "Auto → Fenix L:Vars";
+      }
+      return state.connected ? "Auto → Standard MSFS Slot Index" : "Waiting for sim...";
+    }
+
+    let latestState = {};
+    function refreshDetected() {
+      detectedProfileText.textContent = describeDetected(latestState);
+    }
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        knob.value = s.knob || "ALT";
+        compatMode.value = s.compatMode || "auto";
+        shortPressAction.value = s.shortPressAction || "push";
+        longPressAction.value = s.longPressAction || "pull";
+        touchTapAction.value = s.touchTapAction || "none";
+        altStep.value = String(s.altStep === 1000 ? 1000 : 100);
+        refreshDetected();
+      },
+      onStateChange(state) {
+        latestState = state || {};
+        refreshDetected();
+      },
+    });
+
+    knob.addEventListener("change", () => MsfsPi.saveSettings({ knob: knob.value }));
+    compatMode.addEventListener("change", () => {
+      MsfsPi.saveSettings({ compatMode: compatMode.value });
+      refreshDetected();
+    });
+    shortPressAction.addEventListener("change", () =>
+      MsfsPi.saveSettings({ shortPressAction: shortPressAction.value })
+    );
+    longPressAction.addEventListener("change", () =>
+      MsfsPi.saveSettings({ longPressAction: longPressAction.value })
+    );
+    touchTapAction.addEventListener("change", () =>
+      MsfsPi.saveSettings({ touchTapAction: touchTapAction.value })
+    );
+    altStep.addEventListener("change", () =>
+      MsfsPi.saveSettings({ altStep: Number(altStep.value) === 1000 ? 1000 : 100 })
+    );
+  </script>
+</body>
+</html>

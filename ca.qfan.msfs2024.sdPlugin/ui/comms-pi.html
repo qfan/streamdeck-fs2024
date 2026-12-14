@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MSFS Comms / Radio</title>
+  <link rel="stylesheet" href="pi-common.css" />
+</head>
+<body>
+  <div class="status-bar">
+    <span><span id="statusDot" class="status-dot"></span><span id="statusText">Waiting for MSFS...</span></span>
+    <span>Aircraft: <strong id="activeAircraftText">None</strong></span>
+  </div>
+
+  <div class="section-title">Comms / Nav / Transponder</div>
+
+  <div class="row">
+    <label for="radioId">Active Radio</label>
+    <div class="field">
+      <select id="radioId">
+        <option value="COM1">COM 1</option>
+        <option value="COM2">COM 2</option>
+        <option value="NAV1">NAV 1</option>
+        <option value="NAV2">NAV 2</option>
+        <option value="XPDR">Transponder (XPDR)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="defaultBand">Default Dial</label>
+    <div class="field">
+      <select id="defaultBand">
+        <option value="kHz">kHz (Fine) — Push+Turn for MHz</option>
+        <option value="MHz">MHz (Whole) — Push+Turn for kHz</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="shortPressAction">Short Press</label>
+    <div class="field">
+      <select id="shortPressAction">
+        <option value="swap">Swap Active / Standby (COM/NAV)</option>
+        <option value="cursor">Move Cursor (XPDR Digits &amp; Mode / kHz ↔ MHz)</option>
+        <option value="cycle_radio">Switch Radio (COM1–XPDR)</option>
+        <option value="xpdr_vfr">Set XPDR 1200 (VFR)</option>
+        <option value="xpdr_ident">Send XPDR IDENT</option>
+        <option value="none">No Action</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="longPressAction">Long Press</label>
+    <div class="field">
+      <select id="longPressAction">
+        <option value="cycle_radio">Switch Radio (COM1–XPDR)</option>
+        <option value="swap">Swap Active / Standby (COM/NAV)</option>
+        <option value="cursor">Move Cursor (XPDR Digits &amp; Mode / kHz ↔ MHz)</option>
+        <option value="xpdr_vfr">Set XPDR 1200 (VFR)</option>
+        <option value="xpdr_ident">Send XPDR IDENT</option>
+        <option value="none">No Action</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="disableTouchTap">Touch Tap</label>
+    <div class="field" style="align-items: center;">
+      <input id="disableTouchTap" type="checkbox" checked />
+      <label for="disableTouchTap" style="flex: none; text-align: left; cursor: pointer;">Disable touch strip tap</label>
+    </div>
+  </div>
+  <div class="hint">COM/NAV: Active is large at rest; STBY enlarges while tuning (4s) or held down, and Swap resets immediately. Holding the knob highlights the push+turn band (MHz/kHz). XPDR: Move Cursor cycles the 4 squawk digits and bottom-left Mode (OFF/STBY/TEST/ON/ALT/GND); top-right shows IDENT when active.</div>
+
+  <script src="pi-common.js"></script>
+  <script>
+    const radioId = document.getElementById("radioId");
+    const defaultBand = document.getElementById("defaultBand");
+    const shortPressAction = document.getElementById("shortPressAction");
+    const longPressAction = document.getElementById("longPressAction");
+
+    MsfsPi.init({
+      onSettingsLoaded(s) {
+        radioId.value = s.radioId || "COM1";
+        defaultBand.value = s.defaultBand || "kHz";
+        shortPressAction.value = s.shortPressAction || "swap";
+        longPressAction.value = s.longPressAction || "cycle_radio";
+      },
+      onStateChange() {},
+    });
+
+    radioId.addEventListener("change", () => MsfsPi.saveSettings({ radioId: radioId.value }));
+    defaultBand.addEventListener("change", () =>
+      MsfsPi.saveSettings({ defaultBand: defaultBand.value })
+    );
+    shortPressAction.addEventListener("change", () =>
+      MsfsPi.saveSettings({ shortPressAction: shortPressAction.value })
+    );
+    longPressAction.addEventListener("change", () =>
+      MsfsPi.saveSettings({ longPressAction: longPressAction.value })
+    );
+  </script>
+</body>
+</html>

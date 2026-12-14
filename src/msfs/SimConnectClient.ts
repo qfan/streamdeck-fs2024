@@ -142,7 +142,7 @@ export class SimConnectClient extends EventEmitter {
       const id = this.nextId++;
       sub = {
         key,
-        spec,
+        spec: { ...spec },
         defId: id,
         reqId: id,
         registered: false,
@@ -152,6 +152,16 @@ export class SimConnectClient extends EventEmitter {
       this.subsByReqId.set(sub.reqId, sub);
       if (this.handle && this._connected) {
         this.registerSubOnHandle(this.handle, sub);
+      }
+    } else {
+      const nextEpsilon = spec.epsilon ?? 0;
+      const curEpsilon = sub.spec.epsilon ?? 0;
+      if (nextEpsilon < curEpsilon) {
+        sub.spec.epsilon = nextEpsilon;
+        if (this.handle && this._connected && sub.registered) {
+          this.unregisterSubOnHandle(this.handle, sub);
+          this.registerSubOnHandle(this.handle, sub);
+        }
       }
     }
 
@@ -167,17 +177,7 @@ export class SimConnectClient extends EventEmitter {
       current.callbacks.delete(callback);
       if (current.callbacks.size === 0) {
         if (this.handle && current.registered) {
-          try {
-            this.handle.requestDataOnSimObject(
-              current.reqId,
-              current.defId,
-              SimConnectConstants.OBJECT_ID_USER,
-              SimConnectPeriod.NEVER
-            );
-            this.handle.clearDataDefinition(current.defId);
-          } catch {
-            // ignore teardown errors
-          }
+          this.unregisterSubOnHandle(this.handle, current);
         }
         this.subsByKey.delete(key);
         this.subsByReqId.delete(current.reqId);
@@ -212,6 +212,38 @@ export class SimConnectClient extends EventEmitter {
       data,
       NOTIFICATION_PRIORITY_HIGHEST,
       EventFlag.EVENT_FLAG_GROUPID_IS_PRIORITY
+    );
+    return true;
+  }
+
+  public sendEventEx(
+    eventName: string,
+    data0 = 0,
+    data1 = 0,
+    data2 = 0,
+    data3 = 0,
+    data4 = 0
+  ): boolean {
+    if (!this.handle || !this._connected || !eventName.trim()) {
+      return false;
+    }
+    const clean = eventName.trim();
+    let eventId = this.eventIds.get(clean);
+    if (eventId === undefined) {
+      eventId = this.nextId++;
+      this.eventIds.set(clean, eventId);
+      this.handle.mapClientEventToSimEvent(eventId, clean);
+    }
+    this.handle.transmitClientEventEx(
+      SimConnectConstants.OBJECT_ID_USER,
+      eventId,
+      NOTIFICATION_PRIORITY_HIGHEST,
+      EventFlag.EVENT_FLAG_GROUPID_IS_PRIORITY,
+      data0,
+      data1,
+      data2,
+      data3,
+      data4
     );
     return true;
   }
@@ -447,6 +479,21 @@ export class SimConnectClient extends EventEmitter {
       DataRequestFlag.DATA_REQUEST_FLAG_CHANGED
     );
     sub.registered = true;
+  }
+
+  private unregisterSubOnHandle(handle: SimConnectConnection, sub: ActiveSub): void {
+    try {
+      handle.requestDataOnSimObject(
+        sub.reqId,
+        sub.defId,
+        SimConnectConstants.OBJECT_ID_USER,
+        SimConnectPeriod.NEVER
+      );
+      handle.clearDataDefinition(sub.defId);
+    } catch {
+      // ignore teardown errors
+    }
+    sub.registered = false;
   }
 
   private setConnected(next: boolean): void {
